@@ -1,0 +1,169 @@
+/* Streamlit hosts the file transfer, analysis tables and report downloads. */
+:root {
+  color-scheme:dark;
+  --pcb-canvas:#0c0d0f; --pcb-text:#f6f6f8; --pcb-label:#e3e3e8;
+  --pcb-surface:#16171a; --pcb-line:#2d2e33; --pcb-accent:#ff7838; --pcb-secondary:#adb0ba;
+  --pcb-track:#323339; --pcb-success:#7de1ba; --pcb-button:#191a1e; --pcb-button-line:#393a3f;
+  --pcb-hover:#2e201a; --pcb-scrim:#090a0cd9; --pcb-scroll:#42434a;
+}
+:root[data-pcb-theme=light] {
+  color-scheme:light;
+  --pcb-canvas:#f6f8fb; --pcb-text:#171e2b; --pcb-label:#374354;
+  --pcb-surface:#fff; --pcb-line:#dfe4ea; --pcb-accent:#cd480b; --pcb-secondary:#566377;
+  --pcb-track:#e9ecf1; --pcb-success:#087851; --pcb-button:#fff; --pcb-button-line:#d8dfe7;
+  --pcb-hover:#fff3e9; --pcb-scrim:#f1f5f9ce; --pcb-scroll:#c3ccd8;
+}
+/* Percentages follow the distance from the theme button to the farthest corner. */
+@property --pcb-sweep {
+  /* CSS escapes keep the angle brackets out of Streamlit's HTML sanitizer. */
+  syntax:"\3c percentage\3e";
+  inherits:false;
+  initial-value:0%;
+}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-pcb-reveal]::view-transition-old(root),
+  :root[data-pcb-reveal]::view-transition-new(root){mix-blend-mode:normal;animation:none}
+  :root[data-pcb-reveal]::view-transition-new(root){
+    animation:pcb-reveal 0.8s cubic-bezier(.36,.18,.64,.86) both;
+    mask-image:radial-gradient(circle farthest-corner at var(--pcb-origin),
+      #000 calc(var(--pcb-sweep) - 3%),
+      #000e calc(var(--pcb-sweep) - 1.5%),
+      #0008 var(--pcb-sweep),
+      #0002 calc(var(--pcb-sweep) + 1.5%),
+      transparent calc(var(--pcb-sweep) + 3%));
+  }
+}
+@keyframes pcb-reveal {
+  from{--pcb-sweep:-3%}
+  to{--pcb-sweep:103%}
+}
+[data-testid="stHeader"],[data-testid="stAppDeployButton"],[data-testid="stToolbar"],[data-testid="stDecoration"]{display:none}
+[data-testid="stApp"],[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:var(--pcb-canvas);color:var(--pcb-text)}
+/* Keep the artwork behind both the studio and the report, outside the inspector. */
+[data-testid="stMainBlockContainer"]{
+  max-width:none!important;padding:0!important;position:relative;isolation:isolate;
+  --trace-width:clamp(116px,calc(50vw - 570px),310px);
+  --trace-fade:min(100%,max(6.8vw,calc(50vw - 620px)));
+  --trace-top:clamp(296px,24vw,372px);
+  --trace-base:#c282553e;--trace-flash:#ff823bd4;--trace-halo:#ff6e1110;
+  --trace-mask:url("data:image/svg+xml;base64,__PCB_TRACES__");
+  background:
+    radial-gradient(ellipse 34% 305px at 0 calc(var(--trace-top) + 240px),var(--trace-halo),transparent),
+    radial-gradient(ellipse 39% 350px at 100% calc(var(--trace-top) + 460px),var(--trace-halo),transparent);
+}
+[data-pcb-theme=light] [data-testid="stMainBlockContainer"]{
+  --trace-base:#aa694639;--trace-flash:#ef6314c9;--trace-halo:#ff873716;
+}
+[data-testid="stMainBlockContainer"]:has(.st-key-results,iframe){--trace-top:86px}
+[data-testid="stMainBlockContainer"]::before,
+[data-testid="stMainBlockContainer"]::after{
+  content:"";position:absolute;pointer-events:none;z-index:-1;left:0;
+  top:var(--trace-top);bottom:0;width:var(--trace-width);
+  background:linear-gradient(180deg,transparent 30%,var(--trace-flash) 49%,transparent 53%)
+    0 0 / 100% 620px repeat-y var(--trace-base);
+  mask-image:var(--trace-mask),linear-gradient(90deg,#000 20%,#000a 52%,transparent 97%),
+    linear-gradient(transparent,#000 72px,#000 calc(100% - 40px),transparent);
+  mask-size:100% 590px,var(--trace-fade) 100%,100% 100%;
+  mask-repeat:repeat-y,no-repeat,no-repeat;
+  mask-position:0 var(--trace-phase,0px),0 0,0 0;
+  mask-composite:intersect;
+}
+[data-testid="stMainBlockContainer"]::after{
+  left:auto;right:0;transform:scaleX(-1);--trace-phase:-275px;
+}
+@keyframes pcb-current{to{background-position:0 620px}}
+@keyframes pcb-drift{to{mask-position:0 calc(var(--trace-phase,0px) + 125px),0 0,0 0}}
+@media(prefers-reduced-motion:no-preference){
+  [data-testid="stMainBlockContainer"]::before,
+  [data-testid="stMainBlockContainer"]::after{animation:pcb-current 6.8s linear infinite}
+  @supports (animation-timeline:scroll()){
+    [data-testid="stMainBlockContainer"]::before,
+    [data-testid="stMainBlockContainer"]::after{
+      animation:pcb-current 6.8s linear infinite,pcb-drift auto linear both;
+      animation-timeline:auto,scroll(nearest block);
+    }
+  }
+  [data-testid="stMainBlockContainer"]::after{animation-delay:-3.2s,0s}
+}
+@media(max-width:1120px){
+  [data-testid="stMainBlockContainer"]{--trace-width:9vw;--trace-fade:5vw}
+  [data-testid="stMainBlockContainer"]::before,
+  [data-testid="stMainBlockContainer"]::after{
+    mask-size:100% 390px,var(--trace-fade) 100%,100% 100%;
+  }
+}
+@media(max-width:700px){
+  [data-testid="stMainBlockContainer"]{--trace-width:62px}
+  [data-testid="stMainBlockContainer"]::before,
+  [data-testid="stMainBlockContainer"]::after{
+    mask-size:100% 410px,32px 100%,100% 100%;opacity:.75;
+  }
+}
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"]{gap:0}
+[data-testid="stMain"]{font-family:Inter,'Segoe UI',sans-serif;scrollbar-color:var(--pcb-scroll) var(--pcb-canvas)}
+.st-key-source{position:absolute!important;left:0;top:0;width:100%!important;z-index:10}
+.st-key-source [data-testid="stFileUploaderDropzone"],.st-key-source [data-testid="stFileUploaderFile"]:not(:has([data-testid="stFileUploaderFileError"])){display:none}
+.st-key-source [data-testid="stFileUploader"]{background:var(--pcb-surface)}
+.st-key-results{
+  max-width:1240px;width:calc(100% - 2 * clamp(24px,6.8vw,128px))!important;
+  margin:22px auto 0;padding:0 0 52px;gap:22px!important;
+  font:450 14px/1.5 Inter,'Segoe UI',sans-serif;
+}
+.st-key-results [data-testid="stMarkdownContainer"],.st-key-results p,.st-key-results button{font-family:Inter,'Segoe UI',sans-serif}
+.st-key-results iframe{border:none;border-radius:16px;display:block}
+.metric-band{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--pcb-line);background:var(--pcb-surface);border-radius:16px;padding:21px 0;animation:pcb-up .55s ease-out}
+.metric-cell{padding:0 clamp(18px,2vw,32px)}
+.metric-cell+.metric-cell{border-left:1px solid var(--pcb-line)}
+.metric-label{color:var(--pcb-label);font-weight:520;font-size:14px}
+.metric-sub{font-size:12.5px;color:var(--pcb-secondary)}
+.metric-value{font-weight:635;font-size:clamp(26px,2.4vw,36px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--pcb-text);margin:3px 0}
+.metric-value.alert{color:var(--pcb-accent)}
+.metric-value.accent{color:var(--pcb-success)}
+.st-key-results h2:is(.section-h2,.export-h2){font:620 22px/1.35 Inter,'Segoe UI',sans-serif;color:var(--pcb-text);letter-spacing:-.7px;margin:9px 0 6px;padding:0}
+.st-key-results p:is(.section-desc,.export-sub,.pass-notice-desc){font-size:14px;line-height:1.65;margin:0;color:var(--pcb-secondary)}
+.dist-panel,.pass-notice{padding:20px 22px;background:var(--pcb-surface);border:1px solid var(--pcb-line);border-radius:15px}
+.dist-row+.dist-row{margin-top:17px}
+.dist-top,.dist-label{display:flex;align-items:center;gap:9px}
+.dist-top{justify-content:space-between;font-weight:580;font-size:14px}
+.dist-count,.dist-label-sub{font-size:12px;color:var(--pcb-secondary);font-weight:450}
+.dist-count{white-space:nowrap}
+.defect-swatch{width:8px;height:8px;border-radius:50%;flex:none}
+.dist-track{height:5px;border-radius:8px;background:var(--pcb-track);margin-top:8px}
+.dist-fill{height:100%;border-radius:inherit;transform-origin:left;animation:pcb-grow .8s cubic-bezier(.2,.8,.25,1)}
+.st-key-results [data-testid="stDownloadButton"] button{background:var(--pcb-button);color:var(--pcb-text);border:1px solid var(--pcb-button-line);min-height:50px;border-radius:11px;transition:background .22s,border-color .22s}
+.st-key-results [data-testid="stDownloadButton"] button p{color:inherit}
+.st-key-results [data-testid="stDownloadButton"] button:hover{background:var(--pcb-hover);border-color:var(--pcb-accent)}
+.st-key-results [data-testid="stDownloadButton"] button [data-testid="stIconMaterial"]{color:var(--pcb-accent)}
+.export-wrap{border-top:1px solid var(--pcb-line);padding-top:20px}
+.pass-notice-title{font-size:18px;font-weight:600;color:var(--pcb-success);margin-bottom:6px}
+.st-key-processing{position:fixed!important;z-index:1000;inset:0;height:100dvh!important;display:flex;justify-content:center!important;align-items:center!important;background:var(--pcb-scrim);backdrop-filter:blur(10px)}
+.st-key-processing [data-testid="stElementContainer"]{max-width:min(385px,94vw)}
+.busy{display:flex;align-items:center;gap:18px;padding:25px 28px;background:var(--pcb-surface);color:var(--pcb-text);border:1px solid var(--pcb-button-line);border-radius:18px;box-shadow:0 18px 75px #0006;animation:pcb-up .3s ease-out}
+.busy strong{font-size:16px;font-weight:620}
+.busy span{display:block;color:var(--pcb-secondary);font-size:13px;margin-top:4px}
+.busy i{width:42px;height:42px;flex:none;border:2px solid #ff762f;border-radius:12px;position:relative}
+.busy i::after{content:'';position:absolute;width:130%;left:-15%;height:2px;background:#ff9a50;box-shadow:0 0 14px #ff7224;animation:pcb-scan 1.35s ease-in-out infinite alternate}
+[data-pcb-theme=light] .st-key-results :is(.metric-band,.dist-panel,.pass-notice,iframe){
+  box-shadow:0 7px 24px #2b3b560a,0 1px 2px #2b3b5604;
+}
+[data-pcb-theme=light] .busy{box-shadow:0 16px 60px #273b521a}
+[data-pcb-theme=light] .st-key-processing p{color:var(--pcb-text)}
+.st-key-results .dist-top{color:var(--pcb-text)}
+@keyframes pcb-up{from{opacity:0;transform:translateY(12px)}}
+@keyframes pcb-grow{from{transform:scaleX(0)}}
+@keyframes pcb-scan{from{top:8%}to{top:88%}}
+@media(max-width:1120px){.st-key-results{width:91%!important}}
+@media(max-width:850px){
+  .metric-band{grid-template-columns:1fr 1fr;row-gap:18px}
+  .metric-cell:nth-child(3){border:0}
+  .st-key-results [data-testid="stHorizontalBlock"]{flex-wrap:wrap;gap:16px}
+  .st-key-results [data-testid="stColumn"]{width:100%!important;min-width:100%!important;flex:1 1 100%!important}
+}
+@media(max-width:780px){.st-key-results{width:calc(100% - 40px)!important}}
+@media(max-width:620px){
+  .st-key-results{width:calc(100% - 32px)!important;gap:16px!important;margin-top:16px}
+  .metric-cell{padding:0 12px}.metric-label{font-size:12px}.metric-sub{font-size:11px}
+  .dist-panel{padding:18px}.dist-label-sub{font-size:11px}
+}
+@media(max-width:380px){.st-key-results{width:calc(100% - 24px)!important}}
+@media(prefers-reduced-motion:reduce){.st-key-results *,.busy i::after{animation:none!important;transition:none!important}}

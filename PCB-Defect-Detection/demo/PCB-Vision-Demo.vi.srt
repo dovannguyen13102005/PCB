@@ -1,0 +1,93 @@
+1
+00:00:00,500 --> 00:00:04,350
+PCB Vision dùng YOLO11s để nhận diện
+9 loại lỗi trên bảng mạch in.
+
+2
+00:00:04,600 --> 00:00:07,400
+Nhấn biểu tượng mặt trời
+để bật chế độ sáng.
+
+3
+00:00:07,550 --> 00:00:10,650
+Chọn ảnh JPG hoặc PNG
+tối đa 40 triệu điểm ảnh.
+
+4
+00:00:10,850 --> 00:00:13,450
+Với ảnh lớn, bạn có thể
+bật chế độ Chia vùng.
+
+5
+00:00:13,550 --> 00:00:16,050
+Các ô rộng 640 px
+và chồng lấn nhau 20%.
+
+6
+00:00:16,150 --> 00:00:19,850
+Với ảnh mẫu, chọn Toàn ảnh
+và đặt ngưỡng tin cậy ở mức 30%.
+
+7
+00:00:20,000 --> 00:00:22,400
+Nhấn “Chạy phát hiện lỗi”
+để phân tích ảnh.
+
+8
+00:00:22,550 --> 00:00:25,150
+Mô hình đánh dấu 4 vùng nghi lỗi
+thuộc 3 loại.
+
+9
+00:00:25,250 --> 00:00:28,450
+Độ tin cậy trung bình là 61,4%,
+cao nhất là 84,7%.
+
+10
+00:00:28,700 --> 00:00:31,100
+Chọn “So sánh” để đối chiếu
+với ảnh gốc.
+
+11
+00:00:31,200 --> 00:00:34,700
+Kéo vạch chia để xem ảnh gốc bên trái
+và kết quả bên phải.
+
+12
+00:00:34,800 --> 00:00:37,300
+Chọn vùng số 2 trong danh sách
+để phóng to.
+
+13
+00:00:37,400 --> 00:00:40,350
+Vùng này có dấu hiệu trầy đồng,
+độ tin cậy 84,5%.
+
+14
+00:00:40,450 --> 00:00:42,500
+Nhấn “Vừa khung” để xem toàn ảnh.
+
+15
+00:00:42,600 --> 00:00:45,200
+Vết trầy chiếm một nửa
+số vùng nghi lỗi.
+
+16
+00:00:45,350 --> 00:00:49,700
+Chỉ giữ bộ lọc CS để xem tọa độ
+hai góc của từng khung, tính bằng pixel.
+
+17
+00:00:49,850 --> 00:00:52,400
+Bạn có thể tải bảng CSV
+hoặc báo cáo JSON.
+
+18
+00:00:52,500 --> 00:00:55,100
+Chọn PNG để lưu ảnh
+kèm các khung đánh dấu.
+
+19
+00:00:55,450 --> 00:00:59,450
+Với ngưỡng tin cậy 30%, YOLO11s
+xử lý ảnh mẫu trong 0,09 giây.

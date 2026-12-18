@@ -1,0 +1,19 @@
+# Virtual environments & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Temp & Office lock files
+~$*
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Large training checkpoints (exceed GitHub 100MB limit)
+# Inference weights at PCB-Defect-Detection/models/best.pt are kept
+PCB_runs/**/*.pt

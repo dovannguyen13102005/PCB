@@ -1,0 +1,55 @@
+[
+  {
+    "file": "pcb_sample_1_E_005906.jpg",
+    "orig_name": "E_005906.jpg",
+    "width": 226,
+    "height": 226,
+    "classes": [
+      "BMFO",
+      "CS",
+      "MB",
+      "SC",
+      "SH"
+    ],
+    "count": 8
+  },
+  {
+    "file": "pcb_sample_2_S_11462617.jpg",
+    "orig_name": "S_11462617.jpg",
+    "width": 226,
+    "height": 226,
+    "classes": [
+      "CFO",
+      "MB",
+      "OP",
+      "SC"
+    ],
+    "count": 7
+  },
+  {
+    "file": "pcb_sample_3_S_10304853.jpg",
+    "orig_name": "S_10304853.jpg",
+    "width": 226,
+    "height": 226,
+    "classes": [
+      "BMFO",
+      "CFO",
+      "SH",
+      "SP"
+    ],
+    "count": 6
+  },
+  {
+    "file": "pcb_sample_4_HB_S_11034959.jpg",
+    "orig_name": "S_11034959.jpg",
+    "width": 226,
+    "height": 226,
+    "classes": [
+      "CFO",
+      "HB",
+      "SC",
+      "SP"
+    ],
+    "count": 4
+  }
+]

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đánh giá & So sánh 6 Mô hình Phát hiện Lỗi PCB — PCB_runs Benchmark</title>
+  <meta name="description" content="Trang đánh giá, phân tích và so sánh toàn diện 6 mô hình phát hiện lỗi bảng mạch in PCB (YOLO11m, YOLO11s, Faster R-CNN ResNet50-FPN, YOLO11n, YOLOv8n, Faster R-CNN MobileNetV3-FPN) từ dữ liệu thực nghiệm PCB_runs.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='2' y='2' width='24' height='24' rx='6' fill='%230D6B57'/%3E%3Cpath d='M8 9h5l2.5 2.5H20M8 19h4.5l2.5-2.5H20' stroke='%23fff' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='8' cy='9' r='2' fill='%23fff'/%3E%3Ccircle cx='20' cy='11.5' r='2' fill='%23fff'/%3E%3Ccircle cx='8' cy='19' r='2' fill='%23F59E0B'/%3E%3Ccircle cx='20' cy='16.5' r='2' fill='%23F59E0B'/%3E%3C/svg%3E">
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển tới nội dung chính</a>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner container">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="24" height="24" rx="6" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M8 9H13L15.5 11.5H20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 19H12.5L15 16.5H20" stroke="var(--accent-copper)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 6.5V9.5M14 18.5V21.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="8" cy="9" r="2" fill="currentColor"/>
+            <circle cx="20" cy="11.5" r="2" fill="currentColor"/>
+            <circle cx="8" cy="19" r="2" fill="var(--accent-copper)"/>
+            <circle cx="20" cy="16.5" r="2" fill="var(--accent-copper)"/>
+            <rect x="11.8" y="11.8" width="4.4" height="4.4" rx="1" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-title">PCB AOI Benchmark</span>
+          <span id="brand-sub" class="brand-sub">Đánh giá 6 Mô hình · PCB_runs</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Điều hướng phần nội dung">
+        <a href="#overview">Tổng quan</a>
+        <a href="#metrics">Bảng chỉ số</a>
+        <a href="#charts">Biểu đồ</a>
+        <a href="#per-class">9 Lớp lỗi</a>
+        <a href="#training">Huấn luyện</a>
+        <a href="#artifacts">Trực quan</a>
+        <a href="#synthesis">Kết luận</a>
+      </nav>
+
+      <div class="topbar-controls">
+        <div class="segmented" role="group" aria-label="Chọn tập dữ liệu đánh giá">
+          <button type="button" class="seg-btn is-active" data-split="test" aria-pressed="true">Tập Test</button>
+          <button type="button" class="seg-btn" data-split="val" aria-pressed="false">Tập Val</button>
+        </div>
+
+        <label class="run-select-wrap" aria-label="Chọn đợt huấn luyện">
+          <span class="sr-only">Đợt chạy</span>
+          <select id="run-selector" class="run-select"></select>
+        </label>
+
+        <button type="button" id="btn-export-csv" class="icon-btn" title="Tải bảng so sánh CSV">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="btn-label">CSV</span>
+        </button>
+
+        <button type="button" id="theme-toggle" class="icon-btn theme-btn" aria-label="Chuyển đổi giao diện sáng tối">
+          <span class="theme-opt theme-opt--to-dark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="sr-only">Chuyển sang giao diện tối</span>
+          </span>
+          <span class="theme-opt theme-opt--to-light">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <span class="sr-only">Chuyển sang giao diện sáng</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <!-- Loading / Error Banner -->
+    <div id="status-banner" class="status-banner" hidden></div>
+
+    <!-- Section 1: Hero & Adaptive Model Verdict Cards -->
+    <section id="overview" class="section">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="eyebrow">BÁO CÁO ĐÁNH GIÁ THỰC NGHIỆM · <span id="hero-run-badge">TỔNG HỢP RUN_01 + RUN_02</span></div>
+            <h1 id="hero-title" class="hero-title">So sánh Hiệu năng 6 Mô hình Phát hiện Lỗi Bảng mạch in (PCB)</h1>
+            <p id="hero-lead" class="hero-lead">
+              Đánh giá chuẩn hóa trên cùng bộ dữ liệu 9 lớp lỗi PCB (<span class="mono">SH, SP, SC, OP, MB, HB, CS, CFO, BMFO</span>) với cùng bộ đo COCO (<span class="mono">TorchMetrics MeanAveragePrecision</span>) giữa 4 mô hình One-Stage (<span class="mono">YOLO11m, YOLO11s, YOLO11n, YOLOv8n</span>) và 2 mô hình Two-Stage (<span class="mono">Faster R-CNN ResNet50-FPN, MobileNetV3-FPN</span>).
+            </p>
+          </div>
+          <div class="hero-split-pill">
+            <span class="pill-label">Đang hiển thị kết quả</span>
+            <strong id="active-split-label">Tập Kiểm thử (Test Split)</strong>
+          </div>
+        </div>
+
+        <div id="env-strip" class="env-strip" aria-label="Thông số môi trường huấn luyện"></div>
+      </div>
+
+      <!-- Adaptive 3x2 / 2x2 / 2x1 Model Cards -->
+      <div id="model-cards" class="model-cards-grid" aria-label="Tóm tắt 6 mô hình"></div>
+    </section>
+
+    <!-- Section 2: Master Sortable Table & Decision Matrix -->
+    <section id="metrics" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">01 · BẢNG TỔNG HỢP CHỈ SỐ</span>
+          <h2 id="metrics-section-title" class="section-title">Bảng So sánh Chi tiết 6 Mô hình</h2>
+          <p class="section-desc">Nhấp tiêu đề cột để sắp xếp tăng/giảm dần. Giá trị tốt nhất ở mỗi cột được đánh dấu nổi bật.</p>
+        </div>
+        <div class="legend-inline">
+          <span class="best-chip-sample">★ Tốt nhất cột</span>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-scroll" role="region" aria-labelledby="metrics-table-caption" tabindex="0">
+          <table id="metrics-table" class="data-table">
+            <caption id="metrics-table-caption" class="sr-only">Bảng so sánh các chỉ số độ chính xác, độ nhạy, thời gian huấn luyện và kích thước của 6 mô hình phát hiện lỗi PCB</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="text">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>Mô hình</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="text">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>Kiến trúc</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number" aria-sort="descending">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>mAP@50:95</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>mAP@50</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>mAP@75</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>mAR@1</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>mAR@10</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>mAR@100</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>Val–Test Gap</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>Thời gian</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" class="num" data-type="number">
+                  <button type="button" commandfor="metrics-table" command="--sort" aria-description="Sortable">
+                    <span>best.pt</span>
+                    <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="metrics-tbody"></tbody>
+          </table>
+        </div>
+        <div id="table-sort-status" class="sr-only" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- Interactive Decision Matrix -->
+      <div class="card decision-card">
+        <div class="decision-head">
+          <div>
+            <h3 class="card-title">Ma trận Chấm điểm Đa tiêu chí (Tùy chỉnh Trọng số)</h3>
+            <p class="card-sub">Điều chỉnh mức độ ưu tiên theo mục tiêu triển khai để xác định mô hình phù hợp nhất.</p>
+          </div>
+          <div class="preset-group" role="group" aria-label="Cấu hình trọng số mẫu">
+            <button type="button" class="preset-btn is-active" data-preset="balanced">Cân bằng AOI</button>
+            <button type="button" class="preset-btn" data-preset="accuracy">Ưu tiên Độ chính xác</button>
+            <button type="button" class="preset-btn" data-preset="edge">Triển khai Edge / Nhẹ</button>
+          </div>
+        </div>
+
+        <div class="decision-grid">
+          <div class="sliders-col">
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <label for="w-map">Độ chính xác định vị (mAP@50:95)</label>
+                <span id="w-map-val" class="mono">40%</span>
+              </div>
+              <input type="range" id="w-map" min="0" max="100" value="40">
+            </div>
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <label for="w-mar">Khả năng phát hiện sót lỗi thấp (mAR@100)</label>
+                <span id="w-mar-val" class="mono">20%</span>
+              </div>
+              <input type="range" id="w-mar" min="0" max="100" value="20">
+            </div>
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <label for="w-speed">Hiệu suất thời gian huấn luyện</label>
+                <span id="w-speed-val" class="mono">20%</span>
+              </div>
+              <input type="range" id="w-speed" min="0" max="100" value="20">
+            </div>
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <label for="w-size">Độ gọn nhẹ trọng số (best.pt MB)</label>
+                <span id="w-size-val" class="mono">20%</span>
+              </div>
+              <input type="range" id="w-size" min="0" max="100" value="20">
+            </div>
+          </div>
+
+          <div class="ranking-col">
+            <div id="weighted-bars" class="weighted-bars"></div>
+            <div id="weighted-verdict" class="verdict-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Overview Charts -->
+    <section id="charts" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">02 · TRỰC QUAN HÓA HIỆU NĂNG</span>
+          <h2 class="section-title">Đánh đổi Độ chính xác – Chi phí & Hồ sơ Đa chiều</h2>
+          <p class="section-desc">Phân tích ranh giới Pareto giữa chất lượng phát hiện lỗi với thời gian huấn luyện và dung lượng mô hình.</p>
+        </div>
+      </div>
+
+      <div class="charts-grid-2">
+        <!-- Grouped Metric Bar Chart -->
+        <div class="card chart-card">
+          <div class="chart-card-head">
+            <div>
+              <h3 class="card-title">So sánh 6 Chỉ số COCO Chính</h3>
+              <p class="card-sub">mAP@50:95, mAP@50, mAP@75, mAR@1, mAR@10, mAR@100 (%)</p>
+            </div>
+            <div id="legend-metrics-bar" class="chart-legend"></div>
+          </div>
+          <div id="chart-metrics-bar" class="chart-stage"></div>
+        </div>
+
+        <!-- Pareto Scatter Plot -->
+        <div class="card chart-card">
+          <div class="chart-card-head">
+            <div>
+              <h3 class="card-title">Biểu đồ Pareto: Độ chính xác vs Chi phí</h3>
+              <p class="card-sub">Kích thước bong bóng tỉ lệ với dung lượng checkpoint <span class="mono">best.pt</span></p>
+            </div>
+            <div class="segmented segmented--sm" role="group" aria-label="Chọn trục X biểu đồ Pareto">
+              <button type="button" class="seg-btn is-active" data-pareto-x="time" aria-pressed="true">Thời gian (h)</button>
+              <button type="button" class="seg-btn" data-pareto-x="size" aria-pressed="false">Dung lượng (MB)</button>
+            </div>
+          </div>
+          <div id="chart-pareto" class="chart-stage"></div>
+        </div>
+      </div>
+
+      <!-- Radar + Resource Breakdown -->
+      <div class="charts-grid-2 mt-20">
+        <div class="card chart-card">
+          <div class="chart-card-head">
+            <div>
+              <h3 class="card-title">Biểu đồ Radar Đa chiều (Chuẩn hóa 0–100)</h3>
+              <p class="card-sub">Nhấp vào tên mô hình để bật/tắt lớp so sánh</p>
+            </div>
+            <div id="radar-toggles" class="filter-pills"></div>
+          </div>
+          <div id="chart-radar" class="chart-stage chart-stage--tall"></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-card-head">
+            <div>
+              <h3 class="card-title">Tỉ lệ Chi phí Tài nguyên & Tốc độ</h3>
+              <p class="card-sub">So sánh trực tiếp thời gian huấn luyện và kích thước trọng số</p>
+            </div>
+          </div>
+          <div id="resource-comparison" class="resource-panel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Per-Class Evaluation -->
+    <section id="per-class" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">03 · PHÂN TÍCH 9 LỚP LỖI PCB</span>
+          <h2 class="section-title">Hiệu năng Chi tiết theo Từng Loại Lỗi</h2>
+          <p class="section-desc">Xác định điểm mạnh, điểm yếu và nhóm lỗi khó nhận diện trên 9 lớp lỗi bảng mạch in.</p>
+        </div>
+        <div class="section-actions">
+          <div class="segmented segmented--sm" role="group" aria-label="Chọn chỉ số theo lớp">
+            <button type="button" class="seg-btn is-active" data-class-metric="mAP50_95" aria-pressed="true">mAP@50:95</button>
+            <button type="button" class="seg-btn" data-class-metric="mAR100" aria-pressed="false">mAR@100</button>
+          </div>
+          <div class="segmented segmented--sm" role="group" aria-label="Sắp xếp lớp lỗi">
+            <button type="button" class="seg-btn is-active" data-class-sort="default" aria-pressed="true">Thứ tự lớp</button>
+            <button type="button" class="seg-btn" data-class-sort="difficulty" aria-pressed="false">Khó → Dễ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Win Count Strip -->
+      <div id="class-win-strip" class="win-strip"></div>
+
+      <!-- Per-class grouped bar chart -->
+      <div class="card chart-card">
+        <div class="chart-card-head">
+          <div>
+            <h3 class="card-title" id="per-class-chart-title">mAP@50:95 theo từng lớp lỗi (%)</h3>
+            <p class="card-sub">Di chuột lên từng cột để xem giá trị chính xác và khoảng cách tới mô hình dẫn đầu</p>
+          </div>
+          <div id="per-class-legend" class="chart-legend"></div>
+        </div>
+        <div id="chart-per-class" class="chart-stage chart-stage--wide"></div>
+      </div>
+
+      <!-- Heatmap Table (Dynamic columns matching active models) -->
+      <div class="card table-card mt-20">
+        <div class="card-header-pad">
+          <h3 class="card-title">Bản đồ Nhiệt Hiệu năng theo Lớp (Heatmap)</h3>
+          <p class="card-sub">Màu càng đậm thể hiện chỉ số càng cao. Cột <strong>Chênh lệch</strong> cho thấy độ phân hóa giữa mô hình tốt nhất và thấp nhất trên từng lớp.</p>
+        </div>
+        <div class="table-scroll" role="region" aria-label="Bảng bản đồ nhiệt 9 lớp lỗi" tabindex="0">
+          <table id="heatmap-table" class="data-table heatmap-table">
+            <thead id="heatmap-thead"></thead>
+            <tbody id="heatmap-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Training Dynamics (30 Epochs) -->
+    <section id="training" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">04 · ĐỘNG HỌC HUẤN LUYỆN (30 EPOCH)</span>
+          <h2 class="section-title">Quá trình Hội tụ, Loss & Thời gian Tích lũy</h2>
+          <p class="section-desc">Theo dõi diễn biến từng epoch đọc trực tiếp từ <span class="mono">history.jsonl</span>, <span class="mono">fit/results.csv</span> và metadata checkpoint.</p>
+        </div>
+        <div class="segmented segmented--sm" role="group" aria-label="Chọn biểu đồ huấn luyện">
+          <button type="button" class="seg-btn is-active" data-curve="valMap50_95" aria-pressed="true">Val mAP@50:95</button>
+          <button type="button" class="seg-btn" data-curve="valMap50" aria-pressed="false">Val mAP@50</button>
+          <button type="button" class="seg-btn" data-curve="lossNorm" aria-pressed="false">Loss chuẩn hóa</button>
+          <button type="button" class="seg-btn" data-curve="time" aria-pressed="false">Thời gian (giờ)</button>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-card-head">
+          <div>
+            <h3 class="card-title" id="training-chart-title">Đường cong hội tụ Val mAP@50:95 qua 30 Epoch</h3>
+            <p class="card-sub" id="training-chart-sub">Đánh dấu mốc Epoch 11 (StepLR ×0.1 Faster R-CNN) và Epoch 21 (tắt Mosaic YOLO & StepLR lần 2)</p>
+          </div>
+          <div id="training-toggles" class="filter-pills"></div>
+        </div>
+        <div id="chart-training" class="chart-stage chart-stage--tall"></div>
+        <div id="training-method-note" class="method-note">
+          <strong>Lưu ý phương pháp đo:</strong> Trong quá trình huấn luyện theo từng epoch, các mô hình nhánh <span class="mono">YOLO</span> ghi nhận chỉ số Val từ bộ đo gốc Ultralytics (<span class="mono">results.csv</span> / <span class="mono">train_results</span>), còn <span class="mono">ResNet50/MobileNetV3</span> ghi nhận từ <span class="mono">TorchMetrics</span> (<span class="mono">history.jsonl</span>). Sau khi kết thúc huấn luyện, toàn bộ các checkpoint tốt nhất (<span class="mono">best.pt</span>) đều được đánh giá lại bằng <strong>cùng một bộ đo chuẩn hóa COCO</strong> trên cả tập Val và Test (hiển thị ở Mục 01–03).
+        </div>
+      </div>
+
+      <!-- Training Milestones Summary Cards -->
+      <div id="convergence-insights" class="mini-insights-grid mt-20"></div>
+    </section>
+
+    <!-- Section 6: Visual Artifacts from PCB_runs (Tabbed Gallery + Lightbox) -->
+    <section id="artifacts" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">05 · BIỂU ĐỒ & ẢNH DỰ ĐOÁN GỐC TỪ PCB_RUNS</span>
+          <h2 id="artifacts-section-title" class="section-title">Đối chiếu Trực quan Biểu đồ & Dự đoán Mô hình</h2>
+          <p class="section-desc">Ảnh biểu đồ, batch huấn luyện và dự đoán thực tế được phục vụ trực tiếp từ <span class="mono">PCB_runs</span>. Nhấp vào bất kỳ ảnh nào để phóng to.</p>
+        </div>
+      </div>
+
+      <div class="card tabs-card">
+        <div class="tablist" focusgroup="tablist nomemory" role="tablist" aria-label="Nhóm ảnh trực quan từ quá trình huấn luyện">
+          <button type="button" role="tab" id="tab-cm" aria-selected="true" focusgroupstart>Ma trận nhầm lẫn</button>
+          <button type="button" role="tab" id="tab-curves" aria-selected="false">Đường cong PR & F1</button>
+          <button type="button" role="tab" id="tab-val" aria-selected="false">Dự đoán tập Val (GT vs Pred)</button>
+          <button type="button" role="tab" id="tab-batches" aria-selected="false">Batch Huấn luyện & Mosaic</button>
+          <button type="button" role="tab" id="tab-summary" aria-selected="false">Tổng hợp & Phân bố nhãn</button>
+        </div>
+
+        <div class="tab-panels-stack">
+          <div role="tabpanel" aria-labelledby="tab-cm" id="panel-cm" tabindex="0">
+            <div class="tab-panel-body" id="gallery-cm"></div>
+          </div>
+          <div role="tabpanel" aria-labelledby="tab-curves" id="panel-curves" hidden="until-found">
+            <div class="tab-panel-body" id="gallery-curves"></div>
+          </div>
+          <div role="tabpanel" aria-labelledby="tab-val" id="panel-val" hidden="until-found">
+            <div class="tab-panel-body" id="gallery-val"></div>
+          </div>
+          <div role="tabpanel" aria-labelledby="tab-batches" id="panel-batches" hidden="until-found">
+            <div class="tab-panel-body" id="gallery-batches"></div>
+          </div>
+          <div role="tabpanel" aria-labelledby="tab-summary" id="panel-summary" hidden="until-found">
+            <div class="tab-panel-body" id="gallery-summary"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Technical Specs & Academic Synthesis -->
+    <section id="synthesis" class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">06 · THÔNG SỐ KỸ THUẬT & TỔNG KẾT ĐÁNH GIÁ</span>
+          <h2 class="section-title">Cấu hình Huấn luyện & Khuyến nghị Lựa chọn Mô hình</h2>
+          <p class="section-desc">Tổng hợp thông số kiến trúc và các nhận định rút ra từ thực nghiệm phục vụ báo cáo đồ án tốt nghiệp.</p>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="card-header-pad">
+          <h3 class="card-title">So sánh Cấu hình & Kiến trúc Kỹ thuật</h3>
+        </div>
+        <div class="table-scroll" role="region" aria-label="Bảng thông số kỹ thuật các mô hình" tabindex="0">
+          <table class="data-table specs-table">
+            <thead id="specs-thead"></thead>
+            <tbody id="specs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="findings-grid" class="findings-grid mt-20"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Dữ liệu đọc trực tiếp từ <code id="footer-runs-path">D:\DATN2\PCB_runs</code></span>
+      <span id="footer-title">PCB Defect Detection Benchmark · 6-Model Evaluation Dashboard</span>
+    </div>
+  </footer>
+
+  <!-- Shared Interactive Floating Tooltip -->
+  <div id="chart-tooltip" class="chart-tooltip" role="tooltip" hidden></div>
+
+  <!-- Lightbox Modal Dialog (Modern Web Guidance: closedby="any" + JS fallback) -->
+  <dialog id="lightbox-dialog" class="lightbox-dialog" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-surface">
+      <div class="lightbox-header">
+        <div>
+          <h2 id="lightbox-title" class="lightbox-title">Xem chi tiết biểu đồ</h2>
+          <p id="lightbox-subtitle" class="lightbox-subtitle"></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="lightbox-close" aria-label="Đóng hộp thoại">✕</button>
+        </form>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

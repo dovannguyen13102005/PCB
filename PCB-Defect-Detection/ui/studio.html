@@ -1,0 +1,169 @@
+<div class="studio">
+  <header class="topbar">
+    <div class="wrap bar">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3H7a4 4 0 0 0-4 4v5M24 3h5a4 4 0 0 1 4 4v5M33 24v5a4 4 0 0 1-4 4h-5M12 33H7a4 4 0 0 1-4-4v-5"/>
+          <path d="M10 23v-5l5-5h3M26 13v5l-5 5h-3" stroke-width="2.7"/>
+          <g fill="currentColor" stroke="none"><circle cx="18" cy="13" r="2.65"/><circle cx="18" cy="23" r="2.65"/></g>
+        </svg>
+        <span>PCB <b>Vision</b></span>
+      </div>
+      <nav aria-label="Không gian làm việc">
+        <button type="button" id="home" aria-current="page">@icon(scan) Kiểm tra</button>
+        <button type="button" data-open="log">@icon(history) Lịch sử</button>
+        <button type="button" data-open="library">@icon(book) Thư viện lỗi</button>
+      </nav>
+      <div class="actions">
+        <span class="status"><i></i><span>Sẵn sàng</span></span>
+        <button type="button" data-open="help" title="Hướng dẫn" aria-label="Hướng dẫn">@icon(help)<span>Hướng dẫn</span></button>
+        <div class="appearance" role="group" aria-label="Giao diện">
+          <button type="button" data-theme-choice="light" aria-label="Chế độ sáng" title="Chế độ sáng">@icon(sun)</button>
+          <button type="button" data-theme-choice="dark" aria-label="Chế độ tối" title="Chế độ tối">@icon(moon)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap work">
+    <section class="hero">
+      <div class="hardware" aria-hidden="true">
+        <img alt="" id="macro" draggable="false">
+        <img alt="" id="daylight" draggable="false">
+        <div class="etch"></div>
+        <div class="optics"><i></i><i></i><i></i><i></i><div class="laser"></div></div>
+      </div>
+      <div class="headline">
+        <div class="eyebrow"><i></i> Kiểm tra quang học tự động</div>
+        <h1>Phát hiện lỗi <em>PCB</em></h1>
+        <p>Định vị và phân loại lỗi trên bảng mạch in bằng AI.</p>
+      </div>
+    </section>
+
+    <div class="bench">
+      <button class="drop" id="drop" type="button" aria-label="Chọn hoặc kéo thả ảnh PCB" aria-describedby="formats">
+        <span class="drop-icon">
+          <svg width="92" height="78" viewBox="0 0 92 78" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="paper" x1="18" y1="5" x2="75" y2="68" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ff9e60"/><stop offset="1" stop-color="#ff5a15"/>
+              </linearGradient>
+              <linearGradient id="cover" x1="58" y1="23" x2="58" y2="64" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#393838"/><stop offset="1" stop-color="#171719"/>
+              </linearGradient>
+            </defs>
+            <g class="back"><path d="M14 20a7 7 0 0 1 7-7h17l8 8h23a7 7 0 0 1 7 7v31H14z" transform="rotate(-9 45 39)" fill="url(#paper)"/></g>
+            <rect x="23" y="22" width="48" height="31" rx="5" fill="#ffdfc9" transform="rotate(5 47 44)"/>
+            <path d="M11 34a6 6 0 0 1 6-7h58a6 6 0 0 1 6 7l-4 27a7 7 0 0 1-7 6H22a7 7 0 0 1-7-6z" fill="url(#cover)" stroke="url(#paper)" stroke-width="1.7"/>
+            <path class="arrow" d="M46 56V38m-8 8 8-8 8 8" stroke="#ff8848" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <strong>Kéo thả ảnh PCB vào đây</strong>
+        <span id="formats">JPG, JPEG, PNG <span>·</span> Tối đa 40 MP</span>
+        <span class="cta">@icon(upload) Chọn ảnh</span>
+      </button>
+
+      <section class="file" hidden aria-label="Ảnh đã chọn">
+        <div class="file-head">
+          <div class="file-thumb"><img alt="" id="thumb"></div>
+          <div class="file-name"><span id="kind"></span><strong id="name"></strong><span id="meta"></span></div>
+          <button type="button" class="icon-btn" id="remove" title="Bỏ ảnh và chọn mẫu khác" aria-label="Bỏ ảnh">@icon(x)</button>
+        </div>
+        <div id="notice" role="status"></div>
+        <div class="file-actions">
+          <button type="button" class="secondary" id="edit" aria-expanded="false" aria-controls="config" hidden>@icon(tune) Cấu hình</button>
+          <button type="button" class="cta" id="run">@icon(scan) <span>Chạy phát hiện lỗi</span></button>
+          <button type="button" class="secondary" id="replace">@icon(switch) Đổi ảnh</button>
+        </div>
+      </section>
+
+      <section id="config" class="config" aria-label="Cấu hình kiểm tra">
+        <div class="panel-head">
+          <h2>@icon(tune) Cấu hình kiểm tra</h2>
+          <button type="button" id="reset" title="Khôi phục cấu hình mặc định">@icon(reset) Đặt lại</button>
+        </div>
+        <div class="controls">
+          <div class="mode">
+            <div class="label">Chế độ nhận diện
+              <button type="button" data-open="modes" aria-label="Tìm hiểu chế độ nhận diện">@icon(info)</button>
+            </div>
+            <div class="seg" role="group" aria-label="Chế độ nhận diện">
+              <button type="button" id="whole" aria-pressed="true">@icon(frame) Toàn ảnh</button>
+              <button type="button" id="tiled" aria-pressed="false">@icon(grid) Chia vùng</button>
+            </div>
+          </div>
+          <div class="threshold">
+            <div class="label"><label for="conf">Ngưỡng tin cậy</label>
+              <button type="button" data-open="threshold" aria-label="Tìm hiểu ngưỡng tin cậy">@icon(info)</button>
+              <output for="conf" id="score">0.25</output>
+            </div>
+            <input type="range" min="5" max="100" step="5" value="25" id="conf" aria-label="Ngưỡng tin cậy">
+            <div class="ticks"><span>0.05</span><span>1.00</span></div>
+          </div>
+          <div class="extra" hidden>
+            <label>Kích thước vùng
+              <select id="size">
+                <option value="320">320 px</option>
+                <option value="480">480 px</option>
+                <option value="640" selected>640 px</option>
+                <option value="960">960 px</option>
+                <option value="1280">1280 px</option>
+              </select>
+            </label>
+            <label>Độ chồng lấn
+              <select id="overlap"></select>
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p id="upload-error" role="alert" hidden></p>
+
+    <section class="examples">
+      <div class="section-head">
+        <h2>@icon(images) Thử với ảnh mẫu</h2>
+        <span>@icon(db) DsPCBSD+</span>
+      </div>
+      <div class="samples"></div>
+      <template id="sample">
+        <button type="button" class="sample">
+          <img alt="">
+          <span class="index"></span>
+          <span class="caption"><strong></strong>@icon(arrow)</span>
+        </button>
+      </template>
+    </section>
+    <div class="specs">
+      <span>@icon(cpu) YOLO11s</span>
+      <span id="classes">@icon(layers) <span></span></span>
+      <span id="weights">@icon(disk) <span></span></span>
+      <span>@icon(chip) CPU</span>
+    </div>
+  </div>
+
+  <dialog aria-labelledby="modal-title">
+    <div class="panel-head">
+      <h2 id="modal-title"></h2>
+      <button type="button" id="close" class="icon-btn" aria-label="Đóng">@icon(x)</button>
+    </div>
+    <div class="content" tabindex="0">
+      <section id="log" hidden></section>
+      <section id="library" hidden></section>
+      <section id="help" hidden>
+        <article><b>01</b><div><h3>Chọn ảnh bảng mạch</h3><p>Kéo thả hoặc chọn một ảnh PNG, JPG, JPEG tối đa 40 triệu điểm ảnh. Ưu tiên ảnh chụp thẳng, rõ nét, đủ sáng của bảng mạch trần. Chọn ảnh mẫu để chạy thử ngay.</p></div></article>
+        <article><b>02</b><div><h3>Thiết lập và kiểm tra</h3><p>Chọn chế độ nhận diện và ngưỡng tin cậy, rồi nhấn “Chạy phát hiện lỗi”. Khi thay đổi cấu hình, hãy chạy lại để cập nhật kết quả.</p></div></article>
+        <article><b>03</b><div><h3>Xem và tải kết quả</h3><p>Chọn một lỗi để xem cận cảnh, đối chiếu với ảnh gốc và lọc bảng tọa độ. Tải ảnh có đánh dấu, bảng CSV hoặc báo cáo JSON ở cuối trang.</p></div></article>
+        <p class="note">YOLO11s được huấn luyện trên ảnh bảng mạch trần. Hãy kiểm tra lại bằng mắt, đặc biệt với bảng mạch đã gắn linh kiện.</p>
+      </section>
+      <section id="modes" hidden>
+        <article>@icon(frame)<div><h3>Toàn ảnh</h3><p>Xử lý một lần trên cả khung hình. Phù hợp với ảnh cận cảnh và khi cần kết quả nhanh.</p></div></article>
+        <article>@icon(grid)<div><h3>Chia vùng</h3><p>Chia ảnh lớn thành các vùng nhỏ để giữ chi tiết rồi gộp các dự đoán trùng nhau theo từng loại lỗi (NMS, IoU 0.5). Vùng càng nhỏ hoặc chồng lấn càng nhiều thì thời gian xử lý có thể càng lâu.</p></div></article>
+      </section>
+      <section id="threshold" hidden>
+        <p>Chỉ giữ những phát hiện có độ tin cậy từ ngưỡng đã chọn trở lên. Mặc định là 0.25 (25%).</p>
+        <article>@icon(scan)<div><h3>Giảm ngưỡng</h3><p>Hiển thị thêm các vùng nghi ngờ, đồng thời có thể tăng số cảnh báo nhầm.</p></div></article>
+        <article>@icon(check)<div><h3>Tăng ngưỡng</h3><p>Giữ lại những dự đoán chắc chắn hơn, nhưng có thể bỏ sót lỗi.</p></div></article>
+      </section>
+    </div>
+  </dialog>
+</div>
